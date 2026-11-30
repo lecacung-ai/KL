@@ -166,7 +166,7 @@ def profile_dataset_schema(
     deduped_recommendations = list(dict.fromkeys(recommendations))
     if not deduped_recommendations:
         deduped_recommendations.append(
-            "Cấu trúc dữ liệu hoàn hảo! Không phát hiện bản ghi trùng lặp và không có dữ liệu khuyết thiếu."
+            "Cấu trúc dữ liệu đạt chuẩn, không phát hiện bản ghi trùng lặp và không có dữ liệu khuyết thiếu."
         )
 
     result: dict[str, Any] = {

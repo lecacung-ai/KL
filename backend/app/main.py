@@ -7,6 +7,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.routing import APIRoute
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import IntegrityError
 
 from app.api.main import api_router
 from app.core.config import settings
@@ -14,6 +15,7 @@ from app.exceptions.app_exception import AppException
 from app.exceptions.global_exception_handler import (
     app_exception_handler,
     http_exception_handler,
+    integrity_error_handler,
     unhandled_exception_handler,
     validation_exception_handler,
 )
@@ -35,6 +37,7 @@ app = FastAPI(
 )
 
 app.add_exception_handler(AppException, app_exception_handler)
+app.add_exception_handler(IntegrityError, integrity_error_handler)
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.add_exception_handler(Exception, unhandled_exception_handler)

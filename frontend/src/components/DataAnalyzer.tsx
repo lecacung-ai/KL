@@ -23,6 +23,7 @@ import {
   SlidersHorizontal,
   Play,
   X,
+  FileText,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -37,6 +38,10 @@ import {
   RecommendationResponseData,
   AlgorithmRecommendation,
 } from "@/services/forecastService"
+import {
+  ExecutiveReportModal,
+  ExecutiveReportData,
+} from "@/components/Common/ExecutiveReportModal"
 
 interface AgentStep {
   step: number
@@ -111,6 +116,23 @@ export default function DataAnalyzer({
   const [selectedHorizon, setSelectedHorizon] = useState<number>(3)
   const [selectedK, setSelectedK] = useState<number>(3)
   const [selectedTestSize, setSelectedTestSize] = useState<number>(20)
+
+  // Executive Report Modal state
+  const [reportModalData, setReportModalData] = useState<ExecutiveReportData | null>(null)
+
+  const handleOpenReportModal = (msg: ChatMessage) => {
+    const curDataset = datasets.find((d) => d.id === selectedDatasetId)
+    setReportModalData({
+      query: msg.text ? msg.text.slice(0, 120) + (msg.text.length > 120 ? "..." : "") : "Phân tích tài chính & kinh doanh chuyên sâu",
+      datasetName: msg.file_name || curDataset?.filename || "Dữ liệu kế toán doanh nghiệp",
+      analysisText: msg.text || undefined,
+      stdout: msg.stdout || undefined,
+      chartImage: msg.chart_image || null,
+      executionTimeMs: msg.execution_time_ms,
+      createdAt: new Date().toISOString(),
+      scopeColumns: msg.selected_scope ? msg.selected_scope.join(", ") : undefined,
+    })
+  }
 
   useEffect(() => {
     if (!selectedDatasetId) return
@@ -513,9 +535,22 @@ export default function DataAnalyzer({
                     <div className="flex-1 min-w-0 rounded-xl border border-border/80 bg-card p-3 sm:p-4 space-y-3 shadow-2xs overflow-hidden">
                       {/* Header */}
                       <div className="flex items-center justify-between border-b border-border/60 pb-1.5 text-xs text-muted-foreground">
-                        <span className="font-semibold text-foreground text-xs">
-                          FinAI
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-foreground text-xs">
+                            FinAI
+                          </span>
+                          {(msg.text || msg.chart_image || msg.stdout) && !msg.recommendation_data && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenReportModal(msg)}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+                              title="Tạo báo cáo định dạng chuẩn A4 phục vụ in ấn hoặc lưu PDF"
+                            >
+                              <FileText className="size-3" />
+                              <span>Xuất Báo cáo Giám đốc (PDF)</span>
+                            </button>
+                          )}
+                        </div>
                         <span className="font-mono text-[10px] text-muted-foreground">{msg.timestamp}</span>
                       </div>
 
@@ -772,19 +807,30 @@ export default function DataAnalyzer({
                             <span className="text-xs font-medium text-foreground flex items-center gap-1.5">
                               <BarChart3 className="size-3.5 text-primary" /> Biểu đồ phân tích
                             </span>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                const link = document.createElement("a")
-                                link.href = msg.chart_image!
-                                link.download = `finai_chart_${Date.now()}.png`
-                                link.click()
-                              }}
-                              className="h-6 text-xs gap-1 px-2"
-                            >
-                              <Download className="size-3" /> Tải ảnh
-                            </Button>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleOpenReportModal(msg)}
+                                className="h-6 text-xs gap-1 px-2 text-primary border-primary/30 hover:bg-primary/10 cursor-pointer font-medium"
+                                title="Xuất toàn bộ kết quả phân tích và biểu đồ thành Báo cáo Giám đốc chuẩn A4"
+                              >
+                                <FileText className="size-3" /> Xuất Báo cáo PDF
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  const link = document.createElement("a")
+                                  link.href = msg.chart_image!
+                                  link.download = `finai_chart_${Date.now()}.png`
+                                  link.click()
+                                }}
+                                className="h-6 text-xs gap-1 px-2 cursor-pointer"
+                              >
+                                <Download className="size-3" /> Tải ảnh
+                              </Button>
+                            </div>
                           </div>
                           <div className="rounded-md overflow-hidden bg-background flex items-center justify-center p-1">
                             <ResultFigure src={msg.chart_image} alt="Biểu đồ phân tích" />
@@ -816,6 +862,15 @@ export default function DataAnalyzer({
                             >
                               <TrendingUp className="size-3 text-emerald-500" />
                               <span>Lời khuyên kinh doanh SME</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenReportModal(msg)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary/40 bg-primary/10 hover:bg-primary/20 text-[11px] font-semibold text-primary transition-all cursor-pointer"
+                              title="Tạo báo cáo định dạng chuẩn A4 phục vụ in ấn hoặc lưu PDF"
+                            >
+                              <FileText className="size-3" />
+                              <span>Xuất Báo cáo Giám đốc (PDF)</span>
                             </button>
                           </div>
                         </div>
@@ -967,6 +1022,13 @@ export default function DataAnalyzer({
           </div>
         </div>
       </div>
+
+      {/* Executive Report Modal */}
+      <ExecutiveReportModal
+        isOpen={!!reportModalData}
+        onClose={() => setReportModalData(null)}
+        data={reportModalData}
+      />
 
       {/* Interactive Upload Modal with 4-case handling */}
       <InteractiveUploadDialog

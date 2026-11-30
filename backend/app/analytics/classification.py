@@ -127,7 +127,7 @@ def train_and_predict_logistic(
     fn = int(cm[1, 0]) if cm.shape == (2, 2) else 0
     tp = int(cm[1, 1]) if cm.shape == (2, 2) else 0
 
-    # Odds Ratios (e^beta) calculation - Core StatQuest concept!
+    # Odds Ratios (e^beta) calculation for logistic regression
     coefficients = model.coef_[0]
     intercept = float(model.intercept_[0])
     odds_ratios = np.exp(coefficients)

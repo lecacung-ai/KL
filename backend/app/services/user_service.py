@@ -113,6 +113,7 @@ class UserService:
             raise AppException(ErrorCode.PASSWORD_UNCHANGED)
 
         current_user.hashed_password = get_password_hash(body.new_password)
+        current_user.token_version = (current_user.token_version or 1) + 1
         self.repository.save(session, current_user)
 
     def delete_me(self, session: Session, current_user: User) -> None:

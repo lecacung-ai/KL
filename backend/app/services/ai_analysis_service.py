@@ -634,7 +634,7 @@ class AiAnalysisService:
 
         return {
             "message": (
-                "Phân tích hoàn tất thành công!"
+                "Phân tích hoàn tất thành công."
                 if execution.get("success")
                 else "Phân tích chưa hoàn tất"
             ),

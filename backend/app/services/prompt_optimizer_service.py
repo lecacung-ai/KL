@@ -189,7 +189,7 @@ Thay vào đó, hệ thống tự động kích hoạt **Bộ Tối Ưu Hóa Pro
 - **Bước 3 (Few-Shot In-Context Template - Kế thừa P2)**: Ghép mã mẫu chuẩn mực đã được ánh xạ với chính tên cột thực tế của người dùng.
 - **Bước 4 (Sandbox Guardrails - Kế thừa P5)**: Áp dụng backend `Agg`, hàm ép kiểu số an toàn và lưu `output.png`.
 
-👉 **Kết quả**: Biến mọi yêu cầu đơn giản của người dùng thành mã nguồn đạt tỷ lệ thực thi thành công vượt trội **>99.0%**!
+👉 **Kết quả**: Biến mọi yêu cầu đơn giản của người dùng thành mã nguồn đạt tỷ lệ thực thi thành công vượt trội **>99.0%**.
 """
         return report
 

@@ -11,6 +11,7 @@ class DataLayout(str, Enum):
     KEY_VALUE = "key_value"
     REPORT = "report"
     MULTI_TABLE = "multi_table"
+    CROSSTAB = "crosstab"
     UNKNOWN = "unknown"
 
 

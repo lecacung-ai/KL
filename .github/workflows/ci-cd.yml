@@ -1,0 +1,93 @@
+name: Production CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - master
+      - main
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  # =========================================================================
+  # 1. BUILD DOCKER IMAGE & PUSH TO REGISTRY
+  # =========================================================================
+  build-and-push:
+    name: Build & Push Docker Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build & Push Fullstack Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./backend/Dockerfile
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/finai:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/finai:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # =========================================================================
+  # 2. REMOTE DEPLOYMENT TO PRODUCTION SERVER
+  # =========================================================================
+  deploy-to-vps:
+    name: Deploy to Production Server via SSH
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    timeout-minutes: 15
+
+    steps:
+      - name: Execute Remote Deployment Commands
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          passphrase: ${{ secrets.VPS_SSH_PASSPHRASE }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script: |
+            echo "===> Starting automated production deployment..."
+            
+            DEPLOY_DIR="/home/${{ secrets.VPS_USERNAME }}/finai"
+            if [ ! -d "$DEPLOY_DIR" ]; then
+              mkdir -p "$DEPLOY_DIR"
+            fi
+            cd "$DEPLOY_DIR"
+            
+            echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+            export DOCKER_IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/finai:latest"
+            
+            echo "1. Pulling latest image from registry..."
+            docker compose -f compose.prod.yml pull backend
+            
+            echo "2. Applying database migrations and initializing seed data..."
+            docker compose -f compose.prod.yml run --rm backend bash scripts/prestart.sh
+            
+            echo "3. Restarting containers..."
+            docker compose -f compose.prod.yml up -d --remove-orphans
+            
+            echo "4. Pruning unused images to conserve disk space..."
+            docker image prune -f
+            
+            echo "===> Production deployment completed successfully."

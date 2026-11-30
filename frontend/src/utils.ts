@@ -4,10 +4,14 @@ function extractErrorMessage(err: Error): string {
   if (err instanceof AxiosError) {
     const errDetail = (err.response?.data as any)?.detail
     if (Array.isArray(errDetail) && errDetail.length > 0) {
-      return errDetail[0].msg
+      return errDetail[0].message || errDetail[0].msg || JSON.stringify(errDetail[0])
     }
     if (typeof errDetail === "string") {
       return errDetail
+    }
+    const message = (err.response?.data as any)?.message
+    if (typeof message === "string") {
+      return message
     }
     return err.message
   }

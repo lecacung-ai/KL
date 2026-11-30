@@ -20,6 +20,7 @@ import {
   Terminal,
   Info,
   X,
+  FileText,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -51,6 +52,10 @@ import {
   HistoryStats,
 } from "@/services/historyService"
 import { ResultFigure } from "@/components/Common/ResultFigure"
+import {
+  ExecutiveReportModal,
+  ExecutiveReportData,
+} from "@/components/Common/ExecutiveReportModal"
 
 export const Route = createFileRoute("/_layout/history")({
   component: HistoryPage,
@@ -86,6 +91,24 @@ function HistoryPage() {
   const [activeDetailTab, setActiveDetailTab] = useState<string>("overview")
   const [hasCopiedCode, setHasCopiedCode] = useState(false)
   const [hasCopiedStdout, setHasCopiedStdout] = useState(false)
+
+  // Executive Report Modal state
+  const [reportModalData, setReportModalData] = useState<ExecutiveReportData | null>(null)
+
+  const handleOpenReport = (item: AnalysisHistoryItem | null) => {
+    if (!item) return
+    setReportModalData({
+      query: item.query,
+      datasetName: item.dataset_name,
+      analysisText: item.stdout || undefined,
+      stdout: item.stdout || undefined,
+      chartImage: item.chart_image || null,
+      executionTimeMs: item.execution_time_ms,
+      memoryMb: item.memory_mb,
+      createdAt: item.created_at,
+      scopeColumns: item.scope_columns || undefined,
+    })
+  }
 
   // Clear dialog
   const [isClearAllDialogOpen, setIsClearAllDialogOpen] = useState(false)
@@ -508,6 +531,18 @@ function HistoryPage() {
                             className="size-7 text-primary hover:text-primary hover:bg-primary/10"
                             onClick={(e) => {
                               e.stopPropagation()
+                              handleOpenReport(item)
+                            }}
+                            title="Xuất Báo cáo Giám đốc (PDF)"
+                          >
+                            <FileText className="size-3.5" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-7 text-primary hover:text-primary hover:bg-primary/10"
+                            onClick={(e) => {
+                              e.stopPropagation()
                               openDetailModal(item)
                             }}
                             title="Xem chi tiết"
@@ -681,7 +716,16 @@ function HistoryPage() {
                 )}
               </Tabs>
 
-              <DialogFooter className="mt-3 pt-2 border-t border-border/60">
+              <DialogFooter className="mt-3 pt-2 border-t border-border/60 flex items-center justify-between sm:justify-between w-full">
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => handleOpenReport(selectedItem)}
+                  className="text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 font-medium cursor-pointer"
+                >
+                  <FileText className="size-3.5" />
+                  <span>Xuất Báo cáo Giám đốc (PDF)</span>
+                </Button>
                 <Button variant="outline" size="sm" onClick={() => setIsDetailOpen(false)}>
                   Đóng
                 </Button>
@@ -747,6 +791,13 @@ function HistoryPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Executive Report Modal */}
+      <ExecutiveReportModal
+        isOpen={!!reportModalData}
+        onClose={() => setReportModalData(null)}
+        data={reportModalData}
+      />
     </div>
   )
 }

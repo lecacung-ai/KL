@@ -146,6 +146,9 @@ class InteractiveDataService:
             )
             sheets_meta.append(sheet_meta)
         else:
+            # Tự động chuyển đổi công thức Excel thành giá trị tĩnh (Auto Paste as Values)
+            dataframe_service.auto_paste_as_values(file_path)
+
             # Excel inspection
             try:
                 wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
@@ -427,6 +430,9 @@ class InteractiveDataService:
         from app.services.dataset_service import profile_dataset_schema
 
         ext = os.path.splitext(filename)[1].lower()
+        if ext == ".xlsx":
+            dataframe_service.auto_paste_as_values(file_path)
+
         sheet_name = config.get("selected_sheet")
         selected_table_id = config.get("selected_table_id")
         header_mode = config.get("header_mode", "detected")
@@ -535,7 +541,7 @@ class InteractiveDataService:
                             cols.append(f"Column_{len(cols) + 1}")
                         df.columns = cols[: df.shape[1]]
                     else:
-                        # No header detected!
+                        # No header detected
                         if not config.get("allow_no_header", False):
                             raise AppException(
                                 ErrorCode.VALIDATION_ERROR,

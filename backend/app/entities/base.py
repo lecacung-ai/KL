@@ -1,9 +1,11 @@
 """Shared entity field bases and timestamp factory."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from pydantic import EmailStr
 from sqlmodel import Field, SQLModel
+
+from app.entities.role import Role
 
 
 def get_datetime_utc() -> datetime:
@@ -13,8 +15,12 @@ def get_datetime_utc() -> datetime:
 class UserBase(SQLModel):
     email: EmailStr = Field(unique=True, index=True, max_length=255)
     is_active: bool = True
+    role: Role = Field(default=Role.USER, max_length=20)
     is_superuser: bool = False
     full_name: str | None = Field(default=None, max_length=255)
+    phone_number: str | None = Field(default=None, max_length=20)
+    dob: date | None = Field(default=None)
+    token_version: int = Field(default=1)
 
 
 class ItemBase(SQLModel):

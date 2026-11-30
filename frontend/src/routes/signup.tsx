@@ -101,7 +101,7 @@ function SignUp() {
                   <FormControl>
                     <Input
                       data-testid="full-name-input"
-                      placeholder="Nguyễn Văn A"
+                      placeholder="Nguyễn Văn A (tối thiểu 2 từ)"
                       type="text"
                       {...field}
                       className="h-9 text-sm"
@@ -141,7 +141,7 @@ function SignUp() {
                   <FormControl>
                     <PasswordInput
                       data-testid="password-input"
-                      placeholder="Tối thiểu 8 ký tự"
+                      placeholder="VD: FinAI@2026 (chữ hoa, thường, số, ký tự đặc biệt)"
                       {...field}
                       className="h-9 text-sm"
                     />
